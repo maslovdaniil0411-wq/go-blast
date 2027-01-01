@@ -363,10 +363,7 @@
   function showOffer(asked) {
     $('menuUpd').hidden = !offer; if (offer) $('menuUpd').textContent = `Обновить (${size(offer.size)})`;
     if (!offer || document.querySelector('dialog[open]') || (!asked && (!atHome || offer.version === skipped))) return;
-    $('updList').replaceChildren(...offer.log.flatMap(v => {
-      const h = document.createElement('h3'), ul = document.createElement('ul'); h.textContent = 'Что нового в версии ' + v.version;
-      ul.append(...v.items.map(txt => { const li = document.createElement('li'); li.textContent = txt; return li; })); return [h, ul];
-    }));
+    $('updList').replaceChildren(...offer.items.map(txt => { const li = document.createElement('li'); li.textContent = txt; return li; }));
     $('updNotes').textContent = 'Обновить можно и позже, в настройках.'; $('updGo').textContent = `Обновить (${size(offer.size)})`;
     $('updGo').disabled = $('updSkip').disabled = false; $('updBar').hidden = true; $('update').showModal();
   }
@@ -479,7 +476,7 @@
   // Версия с сайта: складываем игру в память телефона и помогаем поставить её на экран «Домой»
   const site = !native && self === top && 'serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http');
   if (site) {
-    Update.installed().then(v => { $('ver').textContent = 'Версия ' + v.version; if (st.updated === v.version) toast('Игра обновлена'); if (st.updated) { st.updated = 0; save(); } }).catch(() => {});
+    Update.installed().then(v => { $('ver').textContent = 'Версия ' + v.name; if (st.updated === v.version) toast('Игра обновлена'); if (st.updated) { st.updated = 0; save(); } }).catch(() => {});
     Update.tidy().then(askSite, askSite);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { skipped = 0; askSite(); } });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
