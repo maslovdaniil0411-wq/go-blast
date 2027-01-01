@@ -360,16 +360,23 @@
   // Окно обновления показываем только на главном экране, чтобы не прервать партию
   let offer = null, skipped = 0;
   const size = b => (b < 1e6 ? Math.max(1, Math.round(b / 1024)) + ' КБ' : (b / 1048576).toFixed(1).replace('.', ',') + ' МБ');
-  function showOffer() {
-    if (!offer || !atHome || offer.version === skipped || document.querySelector('dialog[open]')) return;
-    $('updNotes').textContent = offer.notes; $('updGo').textContent = `Обновить (${size(offer.size)})`;
+  function showOffer(asked) {
+    $('menuUpd').hidden = !offer; if (offer) $('menuUpd').textContent = `Обновить (${size(offer.size)})`;
+    if (!offer || document.querySelector('dialog[open]') || (!asked && (!atHome || offer.version === skipped))) return;
+    $('updList').replaceChildren(...offer.log.flatMap(v => {
+      const h = document.createElement('h3'), ul = document.createElement('ul'); h.textContent = 'Что нового в версии ' + v.version;
+      ul.append(...v.items.map(txt => { const li = document.createElement('li'); li.textContent = txt; return li; })); return [h, ul];
+    }));
+    $('updNotes').textContent = 'Обновить можно и позже, в настройках.'; $('updGo').textContent = `Обновить (${size(offer.size)})`;
     $('updGo').disabled = $('updSkip').disabled = false; $('updBar').hidden = true; $('update').showModal();
   }
   const askSite = () => Update.check().then(o => { offer = o; showOffer(); }).catch(() => { /* нет связи: играем как есть */ });
+  $('menuUpd').onclick = () => { $('menu').close(); showOffer(true); };
   $('updSkip').onclick = () => { skipped = offer.version; $('update').close(); };
   $('updGo').onclick = async () => {
+    const { version } = offer;
     $('updGo').disabled = $('updSkip').disabled = true; $('updGo').textContent = 'Скачиваю…'; $('updBar').hidden = false; $('updBar').firstChild.style.transform = 'scaleX(0)';
-    try { await Update.install(k => { $('updBar').firstChild.style.transform = `scaleX(${k})`; }); st.updated = offer.version; save(); location.reload(); }
+    try { await Update.install(k => { $('updBar').firstChild.style.transform = `scaleX(${k})`; }); st.updated = version; save(); location.reload(); }
     catch { showRetry(); }
   };
   function showRetry() { $('updGo').disabled = $('updSkip').disabled = false; $('updBar').hidden = true; $('updGo').textContent = 'Попробовать ещё раз'; $('updNotes').textContent = 'Не получилось скачать. Проверьте интернет. Игра и рекорд на месте.'; }
@@ -453,7 +460,7 @@
   }
   let sure = false;
   const calmRestart = () => { sure = false; $('restart').textContent = 'Заново'; };
-  const openMenu = () => { calmRestart(); $('mt').textContent = atHome ? 'Настройки' : 'Пауза'; $('resume').textContent = atHome ? 'Готово' : 'Продолжить'; $('restart').parentNode.hidden = atHome; $('menu').showModal(); };
+  const openMenu = () => { calmRestart(); $('mt').textContent = atHome ? 'Настройки' : 'Пауза'; $('resume').textContent = atHome ? 'Готово' : 'Продолжить'; $('restart').parentNode.hidden = atHome; $('menu').showModal(); if (site) askSite(); };
   $('openMenu').onclick = $('homeMenu').onclick = openMenu;
   $('restart').onclick = () => { if (!sure && run.score) { sure = true; $('restart').textContent = 'Точно?'; return; } $('menu').close(); start(); };
   $('again').onclick = () => { wake(); $('over').close(); start(); };
@@ -474,7 +481,7 @@
   if (site) {
     Update.installed().then(v => { $('ver').textContent = 'Версия ' + v.version; if (st.updated === v.version) toast('Игра обновлена'); if (st.updated) { st.updated = 0; save(); } }).catch(() => {});
     Update.tidy().then(askSite, askSite);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) askSite(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { skipped = 0; askSite(); } });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       if (!installed || st.ready) return;
       st.ready = true; save(); toast('Готово! Игра работает без интернета');
