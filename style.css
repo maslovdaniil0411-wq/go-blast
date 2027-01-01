@@ -91,6 +91,35 @@ ol{margin:0;padding-left:26px;text-align:left}
 li{margin-bottom:12px}
 li svg{width:24px;height:24px;vertical-align:-5px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* виджеты на экране */
+#hud{position:absolute;inset:env(safe-area-inset-top,0px) 0 auto;height:calc(var(--full,100%) - env(safe-area-inset-top,0px));pointer-events:none;z-index:1}
+.home #hud{visibility:hidden}
+.w{position:absolute;display:flex;gap:.4em;padding:.28em .6em;border-radius:.5em;background:rgba(0,0,0,.5);color:#fff;font-size:calc(14px*var(--hs,1));line-height:1.35;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.w b{color:var(--hc);font-weight:800}
+.bare .w{background:none;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}
+.rainbow .w b,.rainbow .w span{animation:rainbow 4s linear infinite}
+@keyframes rainbow{0%,100%{color:#ff6b6b}17%{color:#ffc04d}33%{color:#f4ff5c}50%{color:#5dff8f}67%{color:#5cc8ff}83%{color:#c58bff}}
+#hudBar,#hud i{display:none}
+#hud.edit{pointer-events:auto;background:rgba(5,5,20,.35);touch-action:none}
+#hud.edit .w{cursor:grab;touch-action:none;outline:2px dashed rgba(255,255,255,.85);outline-offset:2px;z-index:2}
+#hud.edit .w::before{content:"";position:absolute;inset:-9px -6px}
+#hud.edit #hudBar{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(82%,310px);padding:16px;border-radius:24px;background:var(--d-bg);box-shadow:var(--d-sh);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;color:#fff;text-align:center;transition:opacity .15s}
+#hudBar p{grid-column:1/-1;margin:0;font-weight:800;text-shadow:var(--t-sh)}
+#hudBar .b{margin:0;min-height:50px;border-radius:17px;font-size:17px;font-weight:800}
+#hud.drag #hudBar{opacity:.12}
+#hud.edit i:not([hidden]){display:block;position:absolute;background:#5cf2ff;box-shadow:0 0 6px #5cf2ff;z-index:1}
+#hud .gx{top:0;bottom:0;width:1px}#hud .gy{left:0;right:0;height:1px}
+#hudSet>p{margin-bottom:14px;font-size:15px}
+#hudList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hudList button{min-height:46px;padding:0 8px;border-radius:14px;background:var(--soft);font-size:15px;font-weight:800;text-shadow:inherit}
+#hudList [aria-pressed=true]{background:#1b7f43;box-shadow:inset 0 0 0 2px #7dffab}
+#hudColors{display:flex;justify-content:space-between;gap:6px;margin-bottom:14px}
+#hudColors button{width:40px;height:40px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+#hudColors [data-id=rainbow]{background:conic-gradient(#ff6b6b,#ffc04d,#f4ff5c,#5dff8f,#5cc8ff,#c58bff,#ff6b6b)}
+#hudColors [aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 6px #fff}
+.line{display:grid;grid-template-columns:1fr 46px 58px 46px;align-items:center;min-height:58px;margin-bottom:8px;padding:0 8px 0 18px;border-radius:18px;background:var(--soft);font-size:18px;text-align:left}
+.line output{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}.line .b{height:42px;padding:0;border-radius:13px;font-size:24px;font-weight:800;line-height:1}
+
 /* главный экран */
 .home #game,.home #head,.home #info,.home #hint{display:none}
 body:not(.home) #home{display:none}
@@ -126,4 +155,4 @@ button:disabled{opacity:.6}
 #awards li em{position:absolute;right:14px;top:12px;font-style:normal;font-size:14px}
 #awards li u{position:absolute;left:0;bottom:0;height:5px;background:#ffc62e}
 #toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;padding:14px 16px;border-radius:16px;background:#1b7f43;color:#fff;text-align:center;pointer-events:none;text-shadow:none;z-index:5}
-@media(prefers-reduced-motion:reduce){dialog[open],#hero,h1,#heroBtn,.acts{animation:none}}
+@media(prefers-reduced-motion:reduce){dialog[open],#hero,h1,#heroBtn,.acts,.w b,.w span{animation:none!important}}
