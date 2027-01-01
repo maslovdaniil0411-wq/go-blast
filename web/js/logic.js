@@ -21,7 +21,6 @@ const Logic = (() => {
     rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') cells.push([x, y]); }));
     return { w: rows[0].length, h: rows.length, cells, weight };
   });
-  const TOTAL = SHAPES.reduce((s, p) => s + p.weight, 0);
 
   const emptyBoard = () => new Array(N * N).fill(0);
 
@@ -70,12 +69,6 @@ const Logic = (() => {
     return shape.cells.length + lines * Math.max(1, combo) + (boardEmpty ? 300 : 0);
   }
 
-  function randomShape(rnd) {
-    let r = rnd() * TOTAL;
-    for (let i = 0; i < SHAPES.length; i++) if ((r -= SHAPES[i].weight) < 0) return i;
-    return SHAPES.length - 1;
-  }
-
   // Можно ли поставить все фигуры в каком-нибудь порядке
   function solvable(board, ids, budget) {
     if (!ids.length) return true;
@@ -93,11 +86,63 @@ const Logic = (() => {
     return false;
   }
 
-  // Тройка фигур. Подбираем такую, которую реально поставить целиком
-  function deal(board, rnd = Math.random) {
+  // Случайная фигура. Чем теснее на поле, тем чаще маленькие и реже громоздкие
+  function randomShape(rnd, crowd) {
+    const w = SHAPES.map(s => { const n = s.cells.length; return s.weight * (n <= 3 ? 1 + crowd : n >= 5 ? 1 - .75 * crowd : 1); });
+    let r = rnd() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i;
+    return w.length - 1;
+  }
+  const bulky = i => SHAPES[i].cells.length >= 5;
+
+  // Ход обычного игрока: прижимает фигуру к соседям, любит линии, но выбирает не идеально
+  function casualMove(board, shape, rnd) {
+    let best = null, top = -1e9;
+    for (let y = 0; y <= N - shape.h; y++)
+      for (let x = 0; x <= N - shape.w; x++) {
+        if (!canPlace(board, shape, x, y)) continue;
+        let v = rnd() * 4;
+        for (const [cx, cy] of shape.cells) {
+          const a = x + cx, b = y + cy;
+          if (!a || board[b * N + a - 1]) v++; if (a === N - 1 || board[b * N + a + 1]) v++;
+          if (!b || board[(b - 1) * N + a]) v++; if (b === N - 1 || board[(b + 1) * N + a]) v++;
+        }
+        if (v > top) { top = v; best = [x, y]; }
+      }
+    return best && place(board, shape, best[0], best[1], 1).next;
+  }
+
+  // Пробуем тройку много раз руками обычного игрока: ok — как часто встали все три фигуры, left — сколько кубиков осталось
+  function rehearse(board, ids, rnd, tries) {
+    let ok = 0, left = 0;
+    for (let t = 0; t < tries; t++) {
+      let b = board; const rest = ids.slice();
+      while (b && rest.length) b = casualMove(b, SHAPES[rest.splice(rnd() * rest.length | 0, 1)[0]], rnd);
+      if (b) { ok++; left += b.filter(Boolean).length; } else left += N * N;
+    }
+    return { ok: ok / tries, left: left / tries };
+  }
+
+  // Тройка фигур. Раздаём такую, которую можно поставить, даже играя неидеально.
+  // mercy = 1 в начале партии: игра почти не даёт проиграть и помогает расчистить поле. К 2500 очкам помощь сходит на нет
+  function deal(board, rnd = Math.random, score = 0) {
+    const fill = board.filter(Boolean).length / (N * N), crowd = Math.min(1, Math.max(0, (fill - .25) / .35));
+    const mercy = Math.max(0, 1 - score / 2500), need = .5 + .5 * mercy, picks = 1 + Math.round(9 * mercy * crowd);
+    let best = null, good = 0;
+    for (let t = 0; t < 14 + 26 * mercy; t++) {
+      const c = t < 8 ? crowd : 1, ids = [randomShape(rnd, c), randomShape(rnd, c), randomShape(rnd, c)];
+      if (ids.filter(bulky).length > 1 || (ids[0] === ids[1] && ids[1] === ids[2])) continue;
+      const r = { ids, ...rehearse(board, ids, rnd, 10 + Math.round(14 * mercy)) }, pass = r.ok >= need;
+      if (!r.ok) continue;
+      // сначала важна надёжность тройки, среди надёжных — насколько чище станет поле
+      if (!best || (pass ? !best.pass || r.left < best.left : !best.pass && r.ok > best.ok)) best = { ...r, pass };
+      if (pass && ++good >= picks) break;
+    }
+    if (best) return best.ids;
+    // совсем тесно: ищем хотя бы одну тройку, которую реально поставить целиком
     let spare = null, ids;
     for (let t = 0; t < 40; t++) {
-      ids = [randomShape(rnd), randomShape(rnd), randomShape(rnd)];
+      ids = [randomShape(rnd, 1), randomShape(rnd, 1), randomShape(rnd, 1)];
       if (solvable(board, ids, { n: 1200 })) return ids;
       if (!spare && ids.some(i => fitsAnywhere(board, SHAPES[i]))) spare = ids;
     }

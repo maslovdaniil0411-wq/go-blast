@@ -56,3 +56,26 @@ test('1000 партий бота: партия всегда кончается �
   console.log('ходов у случайного бота, медиана:', turns[500], ' самая долгая раздача, мс:', worst.toFixed(1));
   assert.ok(worst < 250);
 });
+
+test('обычный игрок почти никогда не проигрывает в самом начале', () => {
+  let seed = 2024; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const games = 150; let early = 0, lost = 0;
+  for (let g = 0; g < games; g++) {
+    let b = L.emptyBoard(), score = 0, combo = 0, dry = 0, left = [];
+    while (score < 400) {
+      if (!left.length) left = L.deal(b, rnd, score);
+      let best = null;
+      left.forEach((id, k) => { const s = L.SHAPES[id];
+        for (let y = 0; y <= L.N - s.h; y++) for (let x = 0; x <= L.N - s.w; x++) if (L.canPlace(b, s, x, y)) {
+          const r = L.place(b, s, x, y, 1); let v = r.lines.count * 5 + rnd() * 6;
+          for (const [cx, cy] of s.cells) { const a = x + cx, c = y + cy; v += (!a || b[c * 8 + a - 1] ? 1 : 0) + (a === 7 || b[c * 8 + a + 1] ? 1 : 0) + (!c || b[c * 8 - 8 + a] ? 1 : 0) + (c === 7 || b[c * 8 + 8 + a] ? 1 : 0); }
+          if (!best || v > best.v) best = { v, k, r, s };
+        } });
+      if (!best) { lost++; if (score < 100) early++; break; }
+      const n = best.r.lines.count; if (n) { combo++; dry = 0; } else if (++dry >= 3) combo = 0;
+      b = best.r.next; score += L.points(best.s, n, combo, n > 0 && b.every(v => !v)); left.splice(best.k, 1);
+    }
+  }
+  assert.ok(early <= 3, `до 100 очков проиграно ${early} из ${games}`);
+  assert.ok(lost <= 12, `до 400 очков проиграно ${lost} из ${games}`);
+});

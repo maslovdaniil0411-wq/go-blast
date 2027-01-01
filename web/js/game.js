@@ -244,7 +244,7 @@
   function toast(txt) { if (txt) toasts.push(txt); if (toasting || !toasts.length) return; toasting = true; const el = $('toast'); el.textContent = toasts.shift(); (document.querySelector('dialog[open]') || document.body).append(el); el.hidden = false; setTimeout(() => { el.hidden = true; toasting = false; toast(); }, 2600); }
 
   function refill() {
-    const used = []; run.tray = Logic.deal(run.board).map(s => { let c; do c = Math.random() * 7 | 0; while (used.includes(c)); used.push(c); return { s, c }; });
+    const used = []; run.tray = Logic.deal(run.board, Math.random, run.score).map(s => { let c; do c = Math.random() * 7 | 0; while (used.includes(c)); used.push(c); return { s, c }; });
     const t = now(); born = [t, t + 70, t + 140];
   }
   function reset() { over = false; grey = 0; fades = []; bits = []; texts = []; back = drag = null; shown = run.score; $('score').textContent = shown; $('score').classList.toggle('long', shown > 99999); dirty = true; hud(); }
