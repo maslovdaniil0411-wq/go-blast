@@ -7,14 +7,15 @@ const Update = (() => {
   // Установленная версия: лежит в памяти телефона вместе с игрой
   const installed = async () => (now ??= await json('version.json'));
 
-  // Возвращает { version, notes, size } или null, если обновляться не на что
+  // Возвращает { version, log, size } или null, если обновляться не на что
   async function check() {
     if (!navigator.onLine || !navigator.serviceWorker.controller) return null;
     const mine = await installed(), site = await json(fresh('version.json'), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!(site.version > mine.version)) return null;
     const changed = Object.keys(site.files).filter(f => site.files[f].hash !== mine.files[f]?.hash);
     next = { ...site, changed };
-    return { version: site.version, notes: site.notes, size: changed.reduce((s, f) => s + site.files[f].size, 0) };
+    // log — что нового во всех версиях, которые игрок пропустил
+    return { version: site.version, log: (site.log || []).filter(v => v.version > mine.version), size: changed.reduce((s, f) => s + site.files[f].size, 0) };
   }
 
   const hash = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
