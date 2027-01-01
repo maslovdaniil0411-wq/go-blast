@@ -90,6 +90,21 @@ const Themes = (() => {
     acorn(g) { curve(g, 'M-.56-.05H.56C.56.5.25.75 0 .98C-.25.75-.56.5-.56-.05Z'); curve(g, 'M-.72-.16C-.7-.8.7-.8.72-.16ZM0-.6V-.9', .1); curve(g, 'M-.72-.16C-.7-.8.7-.8.72-.16Z'); },
     mushroom(g) { curve(g, 'M-.95.1C-.9-1.1.9-1.1.95.1Z'); curve(g, 'M-.28.2H.28L.36.85H-.36Z'); hole(g, () => { disc(g, -.4, -.25, .15); disc(g, .15, -.5, .14); disc(g, .5, -.12, .12); }); },
     apple(g) { curve(g, 'M0-.42C-.3-.68-.9-.5-.85.1C-.8.7-.35 1.05 0 .82C.35 1.05.8.7.85.1C.9-.5.3-.68 0-.42Z'); curve(g, 'M.02-.5C.05-.8.2-.95.45-.98', .15); },
+    bolt: g => curve(g, 'M.25-1L-.62.18H-.06L-.28 1L.62-.24H.06Z'),
+    note(g) { oval(g, -.5, .62, .36, .27, null, -.3); oval(g, .52, .42, .36, .27, null, -.3); curve(g, 'M-.22.6V-.62L.8-.84V.4', .16); curve(g, 'M-.24-.8L.86-1V-.58L-.24-.36Z'); },
+    pad(g) { curve(g, 'M-.5-.52H.5C.9-.52 1.05.2.96.6C.86.95.55.8.36.34H-.36C-.55.8-.86.95-.96.6C-1.05.2-.9-.52-.5-.52Z'); hole(g, () => { curve(g, 'M-.5-.32V.1M-.71-.11H-.29', .15); disc(g, .38, .02, .11); disc(g, .62, -.2, .11); }); },
+    diamond(g) { curve(g, 'M-.56-.72H.56L.98-.2L0 .92L-.98-.2Z'); hole(g, () => curve(g, 'M-.86-.2H.86M-.3-.2L0 .74L.3-.2M-.3-.2L0-.64L.3-.2', .08)); },
+    shard(g) { g.rotate(.35); curve(g, 'M0-1L.42-.5V.55L0 1L-.42.55V-.5Z'); hole(g, () => curve(g, 'M0-.8V.8M.02-.35L.36-.5', .08)); },
+    pick(g) { g.rotate(.78); curve(g, 'M0-.6V.95', .24); curve(g, 'M-.95-.28C-.6-1.05.6-1.05.95-.28C.5-.62-.5-.62-.95-.28Z'); },
+    peak(g) { curve(g, 'M-1 .75L-.3-.72L.06-.02L.34-.42L1 .75Z'); hole(g, () => curve(g, 'M-.56-.1L-.38.06L-.28-.1L-.14.06L.02-.08', .1)); },
+    pyramid(g) { curve(g, 'M0-.85L1 .75H-1Z'); hole(g, () => curve(g, 'M0-.7L.3.75M-.4-.1L.12-.06M-.68.34L.2.38', .09)); },
+    sun(g) { disc(g, 0, 0, .48); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * TAU / 8); curve(g, 'M0-.68V-.95', .17); g.restore(); } },
+    palm(g) { curve(g, 'M.08-.3C.2.2.1.6-.08.98', .2); for (const [x, y] of [[-.95, .12], [-.85, -.5], [-.15, -.95], [.7, -.72], [.98, 0]]) curve(g, `M.05-.3Q${x * .6} ${y - .42} ${x} ${y}Q${x * .5} ${y - .1} .05-.3Z`); },
+    ankh: g => curve(g, 'M0 0V.95M-.58.06H.58M0 0C-.62-.45-.4-.92 0-.92C.4-.92.62-.45 0 0Z', .2),
+    vase(g) { curve(g, 'M-.3-.95H.3V-.72H.2C.24-.5.68-.3.68.12C.68.55.34.72.26.95H-.26C-.34.72-.68.55-.68.12C-.68-.3-.24-.5-.2-.72H-.3Z'); hole(g, () => curve(g, 'M-.62-.02L-.37.18L-.12-.02L.12.18L.37-.02L.62.18', .1)); },
+    flame(g) { curve(g, 'M.05-1C.15-.5.72-.25.72.3A.72.7 0 0 1-.72.3C-.72-.02-.5-.2-.42-.5C-.2-.4-.18-.28-.14-.16C.02-.4.1-.65.05-1Z'); hole(g, () => curve(g, 'M.04.1C.1.3.3.4.3.62A.3.28 0 0 1-.3.62C-.3.42-.05.35.04.1Z')); },
+    volcano(g) { curve(g, 'M-.3-.15H.3L1 .85H-1Z'); curve(g, 'M0-.42V-.9M-.3-.45L-.48-.8M.3-.45L.48-.8', .16); hole(g, () => curve(g, 'M-.1-.15V.2M.14-.15V.42', .12)); },
+    paw(g) { curve(g, 'M0 0C.5 0 .72.4.62.66C.5.95.2.78 0 .78C-.2.78-.5.95-.62.66C-.72.4-.5 0 0 0Z'); for (const [x, y, a] of [[-.74, -.12, -.4], [-.28, -.56, -.12], [.28, -.56, .12], [.74, -.12, .4]]) oval(g, x, y, .19, .27, null, a); },
     drop: g => curve(g, 'M0-.95C.3-.4.68 0 .68.32A.68.66 0 0 1-.68.32C-.68 0-.3-.4 0-.95Z'),
   };
 
@@ -124,6 +139,12 @@ const Themes = (() => {
     disc(g, x, y - s, s * .36, c);
     g.save(); g.translate(x, y - s); g.scale(s * .36, s * .36); g.strokeStyle = c2; M.swirl(g); g.restore();
     g.globalAlpha = .5; oval(g, x - s * .14, y - s * 1.17, s * .09, s * .05, '#ffffff', -.6); g.globalAlpha = 1;
+  }
+
+  function palm(g, x, y, s, c, c2) {
+    const tx = x + s * .09, ty = y - s; g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = s * .065; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - s * .06, y - s * .5, tx, ty); g.stroke();
+    for (const [dx, dy, t] of [[-.56, .2, .2], [-.52, -.08, 0], [-.3, -.27, 0], [.12, -.33, .08], [.42, -.2, 0], [.56, .06, .12], [.44, .32, .24], [-.36, .36, .28]]) curve2(g, `M${tx} ${ty}Q${tx + dx * s * .5} ${ty + (dy - .3) * s} ${tx + dx * s} ${ty + dy * s}Q${tx + dx * s * .5} ${ty + (dy - .1) * s * .8} ${tx} ${ty}Z`, dark(c2, t));
+    for (const d of [-.03, .03]) disc(g, tx + d * s, ty + s * .035, s * .032, dark(c, .3));
   }
 
   // ---------- сцены ----------
@@ -272,6 +293,95 @@ const Themes = (() => {
       shroom(L + u * .22, h * .965, u * .07); shroom(L + u * .3, h * .972, u * .045);
       for (let i = 0; i < w / 12; i++) { g.save(); g.translate(r() * w, h * (.955 + r() * .045)); g.rotate(r() * 6); g.scale(u * .022, u * .022); g.fillStyle = cs[i % 4]; M.maple(g); g.restore(); }
     },
+    dark(g, w, h) {
+      const u = Math.min(w, h * .6); sky(g, w, h, '#101014', '#0a0a0d', '#060608', '#0c0c11');
+      glow(g, w * .9, h * .06, u * .75, '#dfe4ff', .2); glow(g, w * .02, h * .36, u * .6, '#8f9bff', .12); glow(g, w * .1, h * .98, u * .85, '#ffffff', .13); glow(g, w * 1.02, h * .8, u * .6, '#a7b0ff', .13);
+      // большие стеклянные пластины: чуть светлее фона, с тонкой кромкой
+      for (const [x, y, s, a] of [[.93, .1, .62, .5], [.04, .2, .44, -.35], [.96, .6, .36, .25], [.1, .9, .66, .6], [.78, .97, .4, -.3]]) {
+        const q = u * s; g.save(); g.translate(x * w, y * h); g.rotate(a); g.beginPath(); g.roundRect(-q / 2, -q / 2, q, q, q * .2);
+        let gr = g.createLinearGradient(-q / 2, -q / 2, q / 2, q / 2); gr.addColorStop(0, 'rgba(255,255,255,.13)'); gr.addColorStop(.5, 'rgba(255,255,255,.02)'); gr.addColorStop(1, 'rgba(255,255,255,.07)'); g.fillStyle = gr; g.fill();
+        gr = g.createLinearGradient(-q / 2, -q / 2, q / 2, q / 2); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.45, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(255,255,255,.3)'); g.strokeStyle = gr; g.lineWidth = 1.3; g.stroke(); g.restore();
+      }
+    },
+    neon(g, w, h) {
+      const u = Math.min(w, h * .6), y0 = h * .8; sky(g, w, h, '#0d0229', '#2a0a5c', '#7a1687', '#ff3f8e', '#ff9a6b'); stars(g, w, h * .45, 80, 12);
+      const sy = h * .62, R = u * .34; glow(g, w / 2, sy, R * 2.1, '#ff5fa8', .6); g.save(); g.beginPath(); g.arc(w / 2, sy, R, 0, TAU); g.clip(); const sg = g.createLinearGradient(0, sy - R, 0, sy + R); sg.addColorStop(0, '#fff07a'); sg.addColorStop(.5, '#ff9a4a'); sg.addColorStop(1, '#ff2f8f'); g.fillStyle = sg; g.fillRect(w / 2 - R, sy - R, R * 2, R * 2); g.fillStyle = '#8a1a86'; for (let i = 0; i < 7; i++) g.fillRect(w / 2 - R, sy + R * (-.05 + i * .15), R * 2, R * (.02 + i * .011)); g.restore();
+      const r = seeded(14); for (let x = -5; x < w;) { const b = u * (.07 + r() * .08), t = u * (.1 + r() * .3) * (.5 + Math.abs(x / w - .5) * 1.5); g.fillStyle = '#1b0640'; g.fillRect(x, y0 - t, b + 1, t); g.fillStyle = '#ff4fd0'; g.fillRect(x, y0 - t, b, 1.5); for (let a = x + 5; a < x + b - 5; a += 8) for (let d = y0 - t + 8; d < y0 - 5; d += 10) if (r() < .42) { g.globalAlpha = .5 + r() * .5; g.fillStyle = r() < .5 ? '#5ff2ff' : '#ffe27a'; g.fillRect(a, d, 3, 4); } g.globalAlpha = 1; x += b; }
+      const fl = g.createLinearGradient(0, y0, 0, h); fl.addColorStop(0, '#4a0a78'); fl.addColorStop(1, '#14022f'); g.fillStyle = fl; g.fillRect(0, y0, w, h - y0); glow(g, w / 2, y0, u * .8, '#ff3fb4', .35);
+      for (const [lw, a] of [[5, .16], [1.5, .9]]) { g.globalAlpha = a; g.strokeStyle = '#3ff0ff'; g.lineWidth = lw; g.beginPath(); for (let i = -14; i <= 14; i++) { g.moveTo(w / 2 + i * u * .05, y0); g.lineTo(w / 2 + i * u * .36, h); } for (let i = 0; i < 9; i++) { const y = y0 + (h - y0) * (i / 8) ** 2; g.moveTo(0, y); g.lineTo(w, y); } g.stroke(); } g.globalAlpha = 1;
+      palm(g, Math.max(w * .07, w / 2 - u * .7), h * .97, u * .42, '#12032c', '#12032c'); palm(g, Math.min(w * .95, w / 2 + u * .7), h * .99, u * .36, '#12032c', '#12032c');
+    },
+    aurora(g, w, h) {
+      const u = Math.min(w, h * .6); sky(g, w, h, '#050a24', '#0a2044', '#11405e', '#2b7480'); stars(g, w, h * .6, 130, 23);
+      // сияние: вертикальные полосы вдоль волны
+      g.globalCompositeOperation = 'lighter';
+      for (const [y, a, c, c2, ph, len] of [[.2, .07, '#2dffa8', '#6a5cff', 0, .3], [.33, .08, '#3fe0ff', '#b04dff', 2.2, .36], [.09, .05, '#7dff8a', '#2d9cff', 4, .26]]) {
+        const f = wave(h * y, u * a, u * len, ph), R = rgb(c), Q = rgb(c2);
+        for (let x = 0; x < w; x += 3) { const t = u * (.22 + .1 * Math.sin(x / u * 11 + ph)), q = f(x), al = .2 + .13 * Math.sin(x / u * 5 + ph * 2), gr = g.createLinearGradient(0, q - t, 0, q + u * .05); gr.addColorStop(0, `rgba(${Q},0)`); gr.addColorStop(.55, `rgba(${Q},${al * .6})`); gr.addColorStop(.88, `rgba(${R},${al * 1.5})`); gr.addColorStop(1, `rgba(${R},0)`); g.fillStyle = gr; g.fillRect(x, q - t, 3.5, t + u * .05); }
+      }
+      g.globalCompositeOperation = 'source-over';
+      const peak = (x, y, s, c, c2) => { poly(g, [[x - s, y], [x, y - s * 1.1], [x + s, y]], c); poly(g, [[x, y - s * 1.1], [x + s, y], [x + s * .1, y]], dark(c, .25)); poly(g, [[x, y - s * 1.1], [x - s * .3, y - s * .77], [x - s * .12, y - s * .68], [x, y - s * .8], [x + s * .14, y - s * .66], [x + s * .3, y - s * .77]], c2); };
+      peak(w * .1, h * .83, u * .34, '#1b4a66', '#d8f4ff'); peak(w * .88, h * .83, u * .4, '#1b4a66', '#d8f4ff'); peak(w * .5, h * .83, u * .26, '#17425e', '#c3e6f5'); peak(w * .3, h * .83, u * .2, '#225874', '#d8f4ff'); peak(w * .7, h * .83, u * .18, '#225874', '#d8f4ff');
+      g.fillStyle = '#0d3350'; g.fillRect(0, h * .825, w, h); glow(g, w * .5, h * .86, u * .5, '#3fe0b8', .5); g.fillStyle = '#9fffe0'; for (let i = 0; i < 16; i++) { g.globalAlpha = .12 + (i % 4) * .07; g.fillRect(w * ((i * .31) % 1), h * (.835 + (i % 8) * .01), u * .13, 2); } g.globalAlpha = 1;
+      hill(g, w, h, x => h * .955 - Math.abs(x / w - .5) ** 2 * u * .24 + Math.sin(x / u * 8) * u * .006, '#e9f6ff', '#9cc4dd');
+      const r = seeded(6), L = Math.max(0, w / 2 - u * .75), R = Math.min(w, w / 2 + u * .75); for (const d of [.02, .13, .22]) { spruce(g, L + d * u, h * (.95 + d * .1), u * (.3 - d * .4 + r() * .04), '#0f4a50', '#dff4ff'); spruce(g, R - d * u, h * (.95 + d * .1), u * (.3 - d * .4 + r() * .04), '#0f4a50', '#dff4ff'); }
+      const x = w / 2 + u * .17, y = h * .962, s = u * .17; glow(g, x, y - s * .3, s * 1.5, '#ffb84a', .5); g.fillStyle = '#5a3626'; g.fillRect(x - s * .45, y - s * .5, s * .9, s * .5); g.fillStyle = '#472a1d'; for (let i = 1; i < 4; i++) g.fillRect(x - s * .45, y - s * .5 + i * s * .125, s * .9, 1.5); g.fillRect(x + s * .2, y - s * 1.02, s * .13, s * .3); poly(g, [[x - s * .62, y - s * .46], [x, y - s * .98], [x + s * .62, y - s * .46]], '#f4fbff'); g.fillStyle = '#ffd870'; g.fillRect(x - s * .3, y - s * .35, s * .2, s * .18); g.fillRect(x + s * .08, y - s * .36, s * .2, s * .36);
+    },
+    egypt(g, w, h) {
+      const u = Math.min(w, h * .6); sky(g, w, h, '#f5803e', '#ffb255', '#ffd98a', '#ffe9b5'); glow(g, w * .78, h * .17, u * .5, '#fff2b8', .9); disc(g, w * .78, h * .17, u * .095, '#fff8dc');
+      hill(g, w, h, wave(h * .77, u * .02, u * .3, 1), '#eebb6a');
+      const pyr = (x, y, s) => { poly(g, [[x - s, y], [x, y - s * 1.15], [x + s, y]], '#e8ac52'); poly(g, [[x, y - s * 1.15], [x + s, y], [x + s * .28, y]], '#b97a30'); g.strokeStyle = 'rgba(120,70,20,.28)'; g.lineWidth = 1.5; for (let i = 1; i < 9; i++) { const t = i / 9; g.beginPath(); g.moveTo(x - s * t, y - s * 1.15 * (1 - t)); g.lineTo(x + s * .28 * t, y - s * 1.15 * (1 - t)); g.lineTo(x + s * t, y - s * 1.15 * (1 - t)); g.stroke(); } poly(g, [[x - s * .13, y - s], [x, y - s * 1.15], [x + s * .13, y - s]], '#ffe28a'); };
+      pyr(w * .5 - u * .05, h * .81, u * .36); pyr(w * .5 + u * .36, h * .83, u * .24); pyr(w * .5 - u * .42, h * .83, u * .2);
+      hill(g, w, h, wave(h * .845, u * .025, u * .25, 3), '#dd9a45', '#c67f33'); hill(g, w, h, wave(h * .9, u * .02, u * .2, 5), '#f0bd6c', '#cf8a3c');
+      oval(g, w / 2, h * .955, u * .25, u * .035, '#2f9fb0'); oval(g, w / 2 - u * .03, h * .952, u * .18, u * .02, '#6fd6d8'); 
+      const L = Math.max(w * .12, w / 2 - u * .62), R = Math.min(w * .88, w / 2 + u * .62); palm(g, L, h * .97, u * .42, '#8a5426', '#3c8a3f'); palm(g, R, h * .975, u * .34, '#8a5426', '#3c8a3f'); palm(g, R - u * .15, h * .985, u * .22, '#8a5426', '#4fa04a');
+      for (const [x, s] of [[L + u * .17, .09], [L + u * .25, .065]]) { const y = h * .982, q = u * s; curve2(g, `M${x - q * .3} ${y}C${x - q} ${y - q * .8},${x - q * .5} ${y - q * 1.3},${x - q * .2} ${y - q * 1.5}V${y - q * 1.75}H${x + q * .2}V${y - q * 1.5}C${x + q * .5} ${y - q * 1.3},${x + q} ${y - q * .8},${x + q * .3} ${y}Z`, '#b8502c'); g.fillStyle = '#2f7fb0'; g.fillRect(x - q * .6, y - q * .95, q * 1.2, q * .16); }
+    },
+    volcano(g, w, h) {
+      const u = Math.min(w, h * .6), cx = w / 2, cy = h * .5; sky(g, w, h, '#14060c', '#3d0d14', '#8f2214', '#f0701c');
+      glow(g, cx, cy, u * .8, '#ff8a1e', .7); for (const [x, y, s] of [[-.05, .4, .17], [.14, .29, .21], [-.14, .17, .25], [.16, .07, .28]]) { g.globalAlpha = .8; cloud(g, cx + x * u, h * y, u * s, '#4a2026', '#2a1016'); } g.globalAlpha = 1;
+      for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + (i / 21 - .5) * 1.9, d = u * (.12 + ((i * 37) % 23) / 23 * .34); line(g, [[cx + Math.cos(a) * d, cy + Math.sin(a) * d], [cx + Math.cos(a) * (d + u * .03), cy + Math.sin(a) * (d + u * .03)]], i % 2 ? '#ffd84a' : '#ff8a1e', 2.5); }
+      const side = x => { const d = Math.abs(x - cx) / u; return d < .1 ? cy + u * .012 : cy + (d - .1) ** .72 * u * .75; }; hill(g, w, h, x => side(x) + Math.sin(x / u * 40) * u * .006, '#3a1519', '#1c090d');
+      const lava = (d, lw) => { const p = new Path2D(d); g.lineCap = g.lineJoin = 'round'; for (const [c, k] of [['#ff4a12', 1], ['#ff9a1e', .6], ['#ffe27a', .24]]) { g.strokeStyle = c; g.lineWidth = lw * k; g.stroke(p); } };
+      lava(`M${cx - u * .05} ${cy + u * .01}Q${cx - u * .09} ${h * .6} ${cx - u * .2} ${h * .68}T${cx - u * .2} ${h * .86}`, u * .04); lava(`M${cx + u * .05} ${cy + u * .01}Q${cx + u * .07} ${h * .58} ${cx + u * .16} ${h * .65}T${cx + u * .3} ${h * .86}`, u * .034); lava(`M${cx} ${cy + u * .01}V${h * .62}`, u * .024); oval(g, cx, cy + u * .012, u * .105, u * .018, '#ffd24a');
+      hill(g, w, h, wave(h * .86, u * .03, u * .12, 2), '#1b0a10', '#12060a'); g.fillStyle = '#ff5a12'; g.fillRect(0, h * .925, w, h); const lg = g.createLinearGradient(0, h * .92, 0, h); lg.addColorStop(0, '#ffb52e'); lg.addColorStop(1, '#e8380c'); hill(g, w, h, wave(h * .925, u * .008, u * .1, 1), lg);
+      const r = seeded(17); for (let i = 0; i < 11; i++) { const x = r() * w, y = h * (.935 + r() * .06), s = u * (.03 + r() * .05); oval(g, x, y, s * 1.15, s * .32, '#ffe27a'); oval(g, x, y - 2, s, s * .3, '#2a0f14'); }
+      for (const [x, k] of [[0, 1], [w, -1]]) { poly(g, [[x, h * .8], [x + k * u * .1, h * .84], [x + k * u * .13, h * .9], [x + k * u * .24, h * .945], [x + k * u * .2, h], [x, h]], '#12060a'); poly(g, [[x, h * .8], [x + k * u * .1, h * .84], [x + k * u * .05, h * .9], [x, h * .88]], '#3a161b'); }
+    },
+    jungle(g, w, h) {
+      const u = Math.min(w, h * .6); sky(g, w, h, '#0f5a4a', '#2c8f5a', '#8fcf72', '#d9f2a0'); glow(g, w * .5, h * .42, u * .8, '#fbffd0', .6);
+      for (let i = 0; i < 5; i++) { const x = w * (.1 + i * .2), gr = g.createLinearGradient(0, 0, 0, h * .7); gr.addColorStop(0, 'rgba(255,255,210,.28)'); gr.addColorStop(1, 'rgba(255,255,210,0)'); poly(g, [[x, 0], [x + u * .07, 0], [x - u * .14, h * .7], [x - u * .34, h * .7]], gr); }
+      const r = seeded(13); for (const [c, n, y] of [['#4fa560', 9, .8], ['#2f8550', 7, .84]]) { for (let i = 0; i < n; i++) { const x = w * (i + r()) / n, t = u * (.02 + r() * .025); g.fillStyle = dark(c, .18); g.fillRect(x, h * .3, t, h * .6); disc(g, x, h * (.33 + r() * .08), u * (.1 + r() * .07), c); disc(g, x + u * .09, h * (.38 + r() * .06), u * .09, c); } hill(g, w, h, wave(h * y, u * .03, u * .15, n), c); }
+      const fx = w / 2, fw = u * .15, ft = h * .6, fb = h * .9; poly(g, [[fx - u * .36, fb], [fx - u * .22, ft], [fx + u * .22, ft], [fx + u * .36, fb]], '#4f6a5a'); const wg = g.createLinearGradient(0, ft, 0, fb); wg.addColorStop(0, '#e8fbff'); wg.addColorStop(1, '#7fd6ea'); g.fillStyle = wg; g.fillRect(fx - fw, ft, fw * 2, fb - ft); g.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 9; i++) g.fillRect(fx - fw + fw * 2 * ((i * .37) % 1), ft, 3, fb - ft);
+      g.fillStyle = '#3aa9bd'; g.fillRect(0, fb, w, h); for (let i = 0; i < 9; i++) disc(g, fx - fw * 1.2 + fw * .3 * i, fb, u * .035, '#f2fdff'); for (let i = 0; i < 10; i++) line(g, [[w * ((i * .37) % 1), h * (.92 + i * .006)], [w * ((i * .37) % 1) + u * .1, h * (.92 + i * .006)]], 'rgba(255,255,255,.4)', 2);
+      const leaf = (x, y, s, a, c) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); curve2(g, 'M0 0C.45-.25.5-.8 0-1.25C-.5-.8-.45-.25 0 0Z', c); curve2(g, 'M0 0C.45-.25.5-.8 0-1.25Z', dark(c, .16)); line(g, [[0, 0], [0, -1.15]], light(c, .25), .025); for (let i = 1; i < 5; i++) { line(g, [[0, -i * .2], [.27, -i * .2 - .18]], light(c, .14), .016); line(g, [[0, -i * .2], [-.27, -i * .2 - .18]], light(c, .14), .016); } g.restore(); };
+      for (const [x, k] of [[0, 1], [w, -1]]) { for (const [dx, dy, s, a, c] of [[-.03, .99, .36, .2, '#1f7a45'], [-.02, .98, .33, .75, '#2c9a52'], [.03, 1.01, .3, 1.2, '#176238'], [.1, 1.02, .24, .35, '#3bb35f']]) leaf(x + k * dx * u, h * dy, u * s, k * a, c); for (const [dx, dy, s, a, c] of [[.02, -.02, .27, 2.3, '#176238'], [-.03, .05, .25, 1.8, '#1f7a45'], [.16, -.03, .2, 2.9, '#2c9a52']]) leaf(x + k * dx * u, h * dy, u * s, k * a, c); }
+      for (const [x, y, c] of [[.16, .965, '#ff4f7b'], [.27, .985, '#ffb02e'], [.8, .97, '#c65cff'], [.71, .988, '#ff4f7b']]) { g.save(); g.translate(x * w, y * h); g.scale(u * .036, u * .036); g.fillStyle = c; petalRing(g, 6, .55, .3, .5); disc(g, 0, 0, .28, '#fff3a8'); g.restore(); }
+    },
+    crystal(g, w, h) {
+      const u = Math.min(w, h * .6); sky(g, w, h, '#150b36', '#2b1a68', '#3a2388', '#1d0f48'); glow(g, w / 2, h * .55, u * .85, '#7a5cff', .5); glow(g, w * .1, h * .9, u * .55, '#2fe0ff', .4); glow(g, w * .92, h * .88, u * .55, '#ff5fd0', .4);
+      const r = seeded(29); for (const [c, n, a] of [['#22134f', 9, .2], ['#160b38', 11, .15]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); for (let i = 0; i < n; i++) { const x = w * i / n, d = w / n; g.lineTo(x, u * .035); g.lineTo(x + d * (.35 + r() * .3), u * (.07 + r() * a)); } g.lineTo(w, u * .035); g.lineTo(w, 0); g.fill(); }
+      hill(g, w, h, wave(h * .84, u * .04, u * .12, 2), '#22134f', '#160b38');
+      // кристалл: шестигранник с тремя гранями
+      const gem = (x, y, s, a, c) => { glow(g, x, y - s * .5, s * .9, c, .35); g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); poly(g, [[-.17, 0], [-.2, -.75], [-.03, -1], [-.05, 0]], light(c, .35)); poly(g, [[-.05, 0], [-.06, -.68], [-.03, -1], [.1, -.66], [.1, 0]], c); poly(g, [[.1, 0], [.1, -.66], [-.03, -1], [.2, -.76], [.17, 0]], dark(c, .35)); line(g, [[-.13, -.15], [-.15, -.68]], 'rgba(255,255,255,.7)', .025); g.restore(); };
+      const L = Math.max(w * .12, w / 2 - u * .62), R = Math.min(w * .88, w / 2 + u * .62);
+      hill(g, w, h, wave(h * .915, u * .02, u * .2, 5), '#2e1b66', '#150a33');
+      for (const [x, c, c2] of [[L, '#2fc8f0', '#4f7dff'], [R, '#f05cc8', '#a45cff']]) for (const [d, s, a, k] of [[-.1, .2, -.5, 1], [.11, .22, .45, 1], [-.04, .33, -.16, 0], [.045, .27, .2, 0], [.16, .11, .75, 0]]) gem(x + d * u, h * .965, u * s, a, k ? c2 : c);
+      for (const [x, s, a, c] of [[-.17, .1, -.2, '#4fe0a0'], [-.1, .14, .15, '#4fe0a0'], [.14, .11, -.1, '#ffb84a'], [.2, .08, .35, '#ffb84a']]) gem(w / 2 + x * u, h * .985, u * s, a, c);
+      for (let i = 0; i < 40; i++) { g.globalAlpha = .3 + r() * .7; const x = r() * w, y = r() * h * .9, s = 1.5 + r() * 2.5; poly(g, [[x, y - s], [x + s * .4, y], [x, y + s], [x - s * .4, y]], '#dcd0ff'); } g.globalAlpha = 1;
+    },
+    pixel(g, w, h) {
+      const u = Math.min(w, h * .6), b = Math.round(u * .066), r = seeded(41), n = Math.ceil(w / b) + 1, p = b / 4; sky(g, w, h, '#5fa8ff', '#8cc4ff', '#c8e6ff');
+      const cube = (x, y, c, c2) => { g.fillStyle = c; g.fillRect(x, y, b + .5, b + .5); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? light(c, .1) : dark(c, .1); g.fillRect(x + (r() * 4 | 0) * p, y + (r() * 4 | 0) * p, p + .3, p + .3); } if (c2) for (let i = 0; i < 4; i++) { g.fillStyle = c2; g.fillRect(x + i * p, y, p + .3, p * (1 + (r() * 2 | 0)) + .3); } };
+      g.fillStyle = '#fff6b8'; g.fillRect(w * .74, h * .1, b * 2.2, b * 2.2); g.fillStyle = '#ffe45c'; g.fillRect(w * .74 + p, h * .1 + p, b * 2.2 - p * 2, b * 2.2 - p * 2);
+      for (const [x, y, l] of [[.06, .08, 4], [.13, .065, 2], [.5, .15, 3], [.58, .135, 2], [.02, .36, 3], [.8, .4, 4]]) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(w * x, h * y, b * l, b * .9); }
+      g.fillStyle = '#8fc79a'; for (let i = 0; i < n; i++) { const t = Math.round(3 + Math.sin(i * .45) * 2 + Math.sin(i * .9 + 1)) * b; g.fillRect(i * b, h * .82 - t, b + .5, h); }
+      const top = i => Math.ceil(h * .88 / b) - Math.round(1.2 + Math.sin(i * .5 + 2) * 1.2 + Math.cos(i * .22) * .8), off = h - Math.ceil(h / b) * b, rows = Math.ceil(h / b), pool = i => i > n * .42 && i < n * .62;
+      for (let i = 0; i < n; i++) { const t = pool(i) ? Math.ceil(h * .88 / b) : top(i); for (let j = t; j < rows + 1; j++) { const d = j - t; if (pool(i)) cube(i * b, j * b + off, d < 2 ? '#3f86e8' : '#d9c48a'); else if (!d) cube(i * b, j * b + off, '#8a5f3c', '#5fb344'); else cube(i * b, j * b + off, d < 3 ? '#8a5f3c' : '#8b8d92'); if (!pool(i) && d >= 3 && r() < .3) { g.fillStyle = ['#4fe3e0', '#ffd23f', '#e8413c'][r() * 3 | 0]; for (const [a, c] of [[1, 1], [2, 2], [0, 2], [2, 0]]) g.fillRect(i * b + a * p, j * b + off + c * p, p + .3, p + .3); } } }
+      const tree = (i, k) => { const y = top(i); for (let j = 1; j <= k; j++) cube(i * b, (y - j) * b + off, '#6e4a2a'); for (let a = -2; a <= 2; a++) for (let d = 0; d < 4; d++) if (!(Math.abs(a) === 2 && (d === 3 || d === 0)) && !(d === 3 && Math.abs(a) > 1)) cube((i + a) * b, (y - k - d) * b + off, '#3f9a3c'); };
+      tree(2, 3); tree(n - 4, 4);
+      for (const [i, c] of [[5, '#ff4f5c'], [Math.round(n * .68), '#ffd23f']]) { const y = top(i) * b + off; g.fillStyle = '#3f9a3c'; g.fillRect(i * b + p * 1.5, y - p * 2, p, p * 2); g.fillStyle = c; g.fillRect(i * b + p, y - p * 3.6, p * 2, p * 2); }
+    },
   };
 
   // ---------- список тем ----------
@@ -281,6 +391,11 @@ const Themes = (() => {
   const THEMES = [
     { id: 'newyear', name: 'Новый год', cut: 'glossy', ink: '#ffffff', panel: '#0d2250', cell: '#1a3674', btn: '#d92a41',
       blocks: ['#e8304a', '#1fa463', '#f4b52a', '#2f8df0', '#a457e8', '#f26fb0', '#35c3d6'], motifs: ['gift', 'spruce', 'star', 'snowflake', 'bauble', 'cane', 'spark'], fx: { n: 46, m: 'dot', c: ['#ffffff'], dy: 1, size: [1.2, 3.6] }, bits: ['snowflake', 'star'], wave: 'sine', scale: S.major, root: 523 },
+    // mat: в обычном стиле интерфейса тема приносит свой материал кнопок и поля
+    { id: 'dark', name: 'Тёмное стекло', cut: 'dark', mat: 'dark', ink: '#ffffff', panel: '#121216', cell: '#1e1e24', btn: '#6d74ff',
+      blocks: ['#f4f5ff', '#8b8cff', '#55b8ff', '#ff6f9c', '#56dfb0', '#ffb765', '#b57bff'], motifs: [], fx: { n: 7, m: 'glow', c: ['#ffffff', '#9aa4ff', '#c9ceff'], dy: -.12, dx: .1, size: [70, 150], a: .16 }, bits: ['spark', 'dot'], wave: 'sine', scale: S.penta, root: 466 },
+    { id: 'neon', name: 'Неон', cut: 'neon', ink: '#ffffff', panel: '#1a0638', cell: '#2b0d57', btn: '#f0269a',
+      blocks: ['#ff3fb4', '#3ff0ff', '#ffe44a', '#8a6bff', '#4dff9a', '#ff7a3f', '#4f8cff'], motifs: ['heart', 'bolt', 'star', 'pad', 'note', 'spark', 'diamond'], fx: { n: 20, m: 'spark', c: ['#3ff0ff', '#ff6fd0', '#ffffff'], dy: -.45, size: [3, 7], tw: 1 }, bits: ['bolt', 'spark'], wave: 'square', scale: S.minor, root: 440 },
     { id: 'halloween', name: 'Хеллоуин', cut: 'gem', ink: '#ffe3b8', panel: '#1c0b2b', cell: '#34174b', btn: '#e8640f',
       blocks: ['#f27a14', '#8a3fd1', '#63b32e', '#d22f3f', '#3f78d8', '#e0a91c', '#d14a9e'], motifs: ['pumpkin', 'bat', 'eye', 'ghost', 'moon', 'bone', 'web'], fx: { n: 7, m: 'bat', c: ['#12051a'], dy: 0, dx: 1, flap: 1, size: [8, 17] }, bits: ['bat', 'ghost'], wave: 'triangle', scale: S.minor, root: 392 },
     { id: 'ocean', name: 'Океан', cut: 'glossy', ink: '#ffffff', panel: '#083a6b', cell: '#0f5390', btn: '#ff7a2f',
@@ -293,6 +408,18 @@ const Themes = (() => {
       blocks: ['#ff8fb3', '#e2473b', '#6cbf84', '#6fa8e8', '#f3c04b', '#a58be0', '#f4efe6'], motifs: ['blossom', 'fan', 'bamboo', 'bird', 'lantern', 'petal', 'blossom'], fx: { n: 24, m: 'petal', c: ['#ff9dbd', '#ffc3d5', '#ffffff'], dy: .8, dx: .5, size: [5, 9] }, bits: ['petal', 'blossom'], wave: 'sine', scale: S.penta, root: 587 },
     { id: 'autumn', name: 'Осень', cut: 'soft', ink: '#54240d', panel: '#55270f', cell: '#713a1c', btn: '#c9341f',
       blocks: ['#e2452a', '#f08a1d', '#f2bd35', '#7ea43a', '#a8623a', '#c2486f', '#3f93a8'], motifs: ['maple', 'leaf', 'acorn', 'apple', 'mushroom', 'maple', 'drop'], fx: { n: 18, m: 'maple', c: ['#e2452a', '#f08a1d', '#f5d03e'], dy: .9, dx: .4, size: [7, 12] }, bits: ['maple', 'leaf'], wave: 'triangle', scale: S.major, root: 440 },
+    { id: 'aurora', name: 'Северное сияние', cut: 'glossy', ink: '#ffffff', panel: '#0a2c48', cell: '#134263', btn: '#12a57f',
+      blocks: ['#22c98f', '#3fb4ff', '#8a6bff', '#e8f4ff', '#ff6f91', '#ffb84a', '#1f9fa8'], motifs: ['spruce', 'snowflake', 'moon', 'peak', 'heart', 'star', 'waves'], fx: { n: 30, m: 'dot', c: ['#ffffff', '#c8fff0'], dy: .5, dx: .15, size: [1, 2.8], tw: 1 }, bits: ['snowflake', 'spark'], wave: 'sine', scale: S.penta, root: 523 },
+    { id: 'egypt', name: 'Египет', cut: 'soft', ink: '#5a2c0a', panel: '#5e3413', cell: '#7a471d', btn: '#1f7fa8',
+      blocks: ['#e8a92e', '#2f8fc0', '#d2552f', '#2fa37a', '#8a5bc0', '#c98a4a', '#e06a8a'], motifs: ['pyramid', 'eye', 'sun', 'palm', 'ankh', 'vase', 'bird'], fx: { n: 30, m: 'dot', c: ['#fff0c0', '#ffd98a'], dy: .12, dx: 1.1, size: [1, 2.6], tw: 1 }, bits: ['sun', 'pyramid'], wave: 'triangle', scale: S.minor, root: 440 },
+    { id: 'volcano', name: 'Вулкан', cut: 'gem', ink: '#ffe9c9', panel: '#2a0d12', cell: '#45191c', btn: '#e8480f',
+      blocks: ['#f2441c', '#ff9a1e', '#8a4a52', '#ffcf3a', '#c22f5a', '#6f6a86', '#d9702a'], motifs: ['flame', 'volcano', 'bone', 'bolt', 'drop', 'diamond', 'star'], fx: { n: 34, m: 'glow', c: ['#ffb52e', '#ff7a1e', '#ffe27a'], dy: -1, dx: .2, size: [3, 8], a: 1, tw: 1 }, bits: ['flame', 'spark'], wave: 'sawtooth', scale: S.minor, root: 330 },
+    { id: 'jungle', name: 'Джунгли', cut: 'glossy', ink: '#ffffff', panel: '#0f3f2e', cell: '#195a41', btn: '#f0851a',
+      blocks: ['#3fb34f', '#f0781e', '#ff5c8a', '#2fa9d8', '#a8763f', '#f2c12e', '#9a5ce0'], motifs: ['leaf', 'paw', 'blossom', 'drop', 'palm', 'bird', 'mushroom'], fx: { n: 22, m: 'glow', c: ['#f4ff9a', '#d8ff6a'], dy: -.1, size: [4, 9], a: 1, tw: 1 }, bits: ['leaf', 'blossom'], wave: 'triangle', scale: S.penta, root: 392 },
+    { id: 'crystal', name: 'Кристаллы', cut: 'gem', ink: '#ffffff', panel: '#1c1048', cell: '#2e1d6b', btn: '#d9409f',
+      blocks: ['#37c8f0', '#f05cc8', '#8f6cff', '#43dca0', '#ffb43f', '#ff5c74', '#5b82ff'], motifs: ['diamond', 'shard', 'spark', 'pick', 'shard', 'diamond', 'moon'], fx: { n: 26, m: 'spark', c: ['#ffffff', '#c9b8ff', '#9af0ff'], dy: -.08, size: [3, 8], tw: 1 }, bits: ['shard', 'diamond'], wave: 'sine', scale: S.major, root: 659 },
+    { id: 'pixel', name: 'Пиксельный мир', cut: 'pixel', ink: '#123a63', panel: '#4a3322', cell: '#644730', btn: '#3f9a3c',
+      blocks: ['#5fb344', '#9a6b42', '#8b8d92', '#3f86e8', '#e04b3c', '#f2c12e', '#9a5ce0'], motifs: [], fx: { n: 16, m: 'square', c: ['#ffffff', '#d8f0ff'], dy: .35, dx: .25, size: [2, 4], a: .8 }, bits: ['square', 'square'], wave: 'square', scale: S.major, root: 440 },
     { id: 'classic', name: 'Классика', cut: 'gem', ink: '#ffffff', panel: '#1b2a68', cell: '#26387f', btn: '#f08a1d',
       blocks: ['#e8413c', '#f28a1e', '#f5c52b', '#3fbf4f', '#2fb5ee', '#4a6cf5', '#a04de0'], motifs: [], fx: { n: 0 }, bits: ['dot', 'dot'], wave: 'triangle', scale: S.major, root: 523 },
   ];
@@ -302,6 +429,8 @@ const Themes = (() => {
     g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(r, r);
     g.fillStyle = g.strokeStyle = color;
     if (name === 'dot') disc(g, 0, 0, .7);
+    else if (name === 'square') g.fillRect(-.7, -.7, 1.4, 1.4);
+    else if (name === 'glow') { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1), q = rgb(color); gr.addColorStop(0, `rgba(${q},1)`); gr.addColorStop(.25, `rgba(${q},.55)`); gr.addColorStop(.6, `rgba(${q},.13)`); gr.addColorStop(1, `rgba(${q},0)`); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); }
     else if (name === 'ring') { g.beginPath(); g.arc(0, 0, .9, 0, TAU); g.lineWidth = .2; g.stroke(); disc(g, -.35, -.35, .18); }
     else if (name === 'streak') { const gr = g.createLinearGradient(-.6, .45, .6, -.45); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = gr; curve(g, 'M-.6.45L.6-.45', .1); }
     else M[name](g);
@@ -324,6 +453,14 @@ const Themes = (() => {
     candy(g) { for (const [x, c] of [[-1, '#ff4f8b'], [1, '#e8397d']]) curve2(g, `M50 27C${50 + x * 12} 8 ${50 + x * 34} 8 ${50 + x * 31} 26C${50 + x * 32} 42 ${50 + x * 12} 42 50 29Z`, c); disc(g, 50, 27, 6.5, '#ffffff'); },
     sakura(g) { for (const [x, y, r, c] of [[24, 33, 13, '#ff9dbd'], [40, 27, 9, '#ffffff'], [70, 29, 11, '#ffc3d5']]) { g.save(); g.translate(x, y); g.scale(r, r); g.fillStyle = c; petalRing(g, 5, .5, .38, .5); disc(g, 0, 0, .22, '#e0457a'); g.restore(); } },
     autumn(g) { for (const [x, y, r, c, a] of [[30, 27, 14, '#e2452a', -.5], [64, 28, 13, '#f08a1d', .5], [47, 23, 15, '#f5d03e', .05]]) { g.save(); g.translate(x, y); g.rotate(a); g.scale(r, r); g.fillStyle = c; M.maple(g); g.restore(); } },
+    dark(g) { g.fillStyle = '#0c0c10'; curve(g, 'M25 43H47.5C48 62 43 67 36.5 67C29 67 25 60 25 47ZM52.5 43H75C75 60 71 67 63.5 67C57 67 52 62 52.5 47Z'); line(g, [[17, 45], [83, 45]], '#0c0c10', 5); g.strokeStyle = 'rgba(255,255,255,.75)'; curve(g, 'M29 52L33 62M34 52L37 59M57 52L61 62M62 52L65 59', 1.8); g.strokeStyle = '#1a1a20'; curve(g, 'M13 50C12 12 88 12 87 50', 7); g.strokeStyle = 'rgba(255,255,255,.45)'; curve(g, 'M19 34C27 19 73 19 81 34', 1.6); for (const x of [6, 81]) { g.fillStyle = '#1a1a20'; g.beginPath(); g.roundRect(x, 42, 13, 24, 6); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x + 5, 47, 3, 14, 1.5); g.fill(); } },
+    neon(g) { const gr = g.createLinearGradient(20, 0, 80, 0); gr.addColorStop(0, '#ff3fb4'); gr.addColorStop(.5, '#8a5cff'); gr.addColorStop(1, '#3ff0ff'); g.fillStyle = gr; g.beginPath(); g.roundRect(19, 43, 62, 24, 9); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(20,2,47,.55)'; for (let i = 0; i < 4; i++) g.fillRect(23, 48.5 + i * 4, 54, 1.7); g.fillStyle = '#ff3fb4'; g.beginPath(); g.roundRect(15, 32, 70, 7, 3); g.fill(); g.fillStyle = '#3ff0ff'; g.fillRect(15, 34.6, 70, 2); },
+    aurora(g) { curve2(g, 'M17 34C17 4 83 4 83 34Z', '#2f8fd8'); curve2(g, 'M50 11.500C72 11 83 20 83 34H62C62 24 58 16 50 11.500Z', '#2474b5'); g.strokeStyle = '#ffffff'; curve(g, 'M25 25L33 17L41 25L50 17L59 25L67 17L75 25', 3); g.fillStyle = '#eaf7ff'; g.beginPath(); g.roundRect(13, 29, 74, 12, 6); g.fill(); for (const [x, y, r] of [[50, 8, 8.5], [45, 5, 4], [55, 5, 4]]) disc(g, x, y, r, '#ffffff'); },
+    egypt(g) { for (const k of [-1, 1]) { g.save(); g.translate(50, 0); g.scale(k, 1); curve2(g, 'M0 20C30 18 42 34 44 62L46 88H33V44C30 38 20 37 0 37Z', '#f4c542'); g.strokeStyle = '#2456a8'; curve(g, 'M36 54H41M36 63H42M36 72H43M36 81H43', 4.5); curve(g, 'M8 25V34M18 28V35M28 34L27 40', 4); g.restore(); } g.fillStyle = '#ffe28a'; g.beginPath(); g.roundRect(17, 33, 66, 6, 3); g.fill(); curve2(g, 'M50 8C57 12 57 22 52 26V36H48V26C43 22 43 12 50 8Z', '#2fae7a'); disc(g, 50, 17, 2.6, '#e0273d'); },
+    volcano(g) { curve2(g, 'M28 34C14 14 32 12 32-2C42 4 42 12 44 15C46 6 52 0 50-7C66 2 62 12 64 17C67 13 68 10 68 6C80 16 80 26 72 34Z', '#ff4a12'); curve2(g, 'M34 34C26 22 36 18 37 10C44 15 43 21 46 23C48 16 53 12 53 6C61 14 58 21 61 25C64 22 65 20 66 17C72 24 70 30 66 34Z', '#ff9a1e'); curve2(g, 'M41 34C37 27 44 24 45 20C50 23 51 27 53 28C55 25 56 22 57 20C62 26 61 31 59 34Z', '#ffe27a'); },
+    jungle(g) { oval(g, 50, 33, 45, 8, '#b98a4a'); curve2(g, 'M23 31C23 4 77 4 77 31C60 36 40 36 23 31Z', '#dcb26c'); curve2(g, 'M50 11C68 11 77 18 77 31C70 33 64 34 58 34C60 26 58 17 50 11Z', '#c99c56'); curve2(g, 'M23 25C40 30 60 30 77 25V32C60 37 40 37 23 32Z', '#5b3a20'); g.save(); g.translate(70, 29); g.rotate(.5); curve2(g, 'M0 0C14-6 16-20 6-32C-8-22-10-8 0 0Z', '#2fae55'); line(g, [[0, 0], [5, -26]], '#1b7a3a', 1.8); g.restore(); },
+    crystal(g) { curve2(g, 'M17 35C17 6 83 6 83 35Z', '#f5b52a'); curve2(g, 'M56 13.500C74 15 83 22 83 35H64C64 26 62 19 56 13.500Z', '#d8920f'); g.fillStyle = '#e0a11c'; g.beginPath(); g.roundRect(11, 31, 78, 7, 3.5); g.fill(); glow(g, 50, 21, 24, '#fff6c0', .9); disc(g, 50, 21, 9, '#5a4a6a'); disc(g, 50, 21, 6.5, '#fffbe0'); },
+    pixel(g) { const q = 8.5, C = ['#5fb344', '#4f9c38', '#74c956']; for (let y = 0; y < 3; y++) for (let x = 0; x < 9; x++) { g.fillStyle = C[(x * 5 + y * 3 + (x * y)) % 3]; g.fillRect(11.7 + x * q, 13 + y * q, q + .3, q + .3); } g.fillStyle = C[1]; for (const [x, l] of [[0, 2], [1, 1], [3, 1], [6, 1], [7, 1], [8, 2]]) g.fillRect(11.7 + x * q, 38.500, q + .3, l * q * .6); g.fillStyle = '#3f9a3c'; g.fillRect(60, 2, 4, 11); g.fillStyle = '#ff4f5c'; g.fillRect(56, -6, 12, 9); g.fillStyle = '#ffd23f'; g.fillRect(60, -3.500, 4, 4); },
     classic() {},
   };
   function hero(g, id, mood = 'happy') {
@@ -334,7 +471,8 @@ const Themes = (() => {
     const gr = g.createLinearGradient(0, 30, 0, 94); gr.addColorStop(0, '#ffe27a'); gr.addColorStop(.5, C); gr.addColorStop(1, '#ffae17'); g.fillStyle = gr; g.beginPath(); g.roundRect(16, 30, 68, 63, 17); g.fill();
     g.globalAlpha = .65; g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(25, 34, 50, 6, 3); g.fill(); g.globalAlpha = 1;
     for (const x of [26, 74]) oval(g, x, 70, 6, 4, '#ff8f5a');
-    for (const x of [38, 62]) { oval(g, x, 55, 9, 11, '#ffffff'); const dy = mood === 'sad' ? 3 : 0; oval(g, x + (x < 50 ? 1.5 : -1.5), 56 + dy, 5.4, mood === 'wow' ? 8 : 7, '#2b1a3d'); disc(g, x + (x < 50 ? 3.3 : .3), 52.5 + dy, 2.3, '#ffffff'); }
+    if (mood === 'blink') for (const x of [38, 62]) { g.strokeStyle = '#8a4f04'; g.lineWidth = 3; g.lineCap = 'round'; g.stroke(new Path2D(`M${x - 8} 56Q${x} 62 ${x + 8} 56`)); }
+    else for (const x of [38, 62]) { oval(g, x, 55, 9, 11, '#ffffff'); const dy = mood === 'sad' ? 3 : 0; oval(g, x + (x < 50 ? 1.5 : -1.5), 56 + dy, 5.4, mood === 'wow' ? 8 : 7, '#2b1a3d'); disc(g, x + (x < 50 ? 3.3 : .3), 52.5 + dy, 2.3, '#ffffff'); }
     if (mood === 'sad') { line(g, [[28, 45], [41, 40]], '#8a4f04', 3); line(g, [[72, 45], [59, 40]], '#8a4f04', 3); g.strokeStyle = '#6b2410'; g.lineWidth = 3.4; g.lineCap = 'round'; g.stroke(new Path2D('M41 82C45 75 55 75 59 82')); }
     else { const p = new Path2D(mood === 'wow' ? 'M50 69C61 69 61 89 50 89C39 89 39 69 50 69Z' : 'M36 70C43 73 57 73 64 70C64 92 36 92 36 70Z'); g.fillStyle = '#6b2410'; g.fill(p); g.save(); g.clip(p); oval(g, 50, 89, 10, 6.5, '#ff5d6e'); g.restore(); }
     HATS[id]?.(g);
@@ -357,6 +495,20 @@ const Themes = (() => {
     } else if (theme.cut === 'glass') {
       box(0, q * .22); g.clip(); g.globalAlpha = .84; const gr = g.createLinearGradient(0, 0, q, q); gr.addColorStop(0, light(c, .42)); gr.addColorStop(.5, c); gr.addColorStop(1, dark(c, .12)); g.fillStyle = gr; g.fillRect(0, 0, q, q);
       g.globalAlpha = .3; poly(g, [[0, 0], [q * .78, 0], [0, q * .78]], '#ffffff'); g.globalAlpha = .9; box(q * .035, q * .19); g.lineWidth = q * .045; const e = g.createLinearGradient(0, 0, q, q); e.addColorStop(0, '#ffffff'); e.addColorStop(.5, light(c, .35)); e.addColorStop(1, light(c, .75)); g.strokeStyle = e; g.stroke(); g.globalAlpha = 1;
+    } else if (theme.cut === 'dark') {
+      // тёмное стекло: почти чёрный кубик, цвет светится изнутри и по кромке
+      box(0, q * .24); g.clip(); let gr = g.createLinearGradient(0, 0, q, q); gr.addColorStop(0, mix(c, '#0b0b10', .34)); gr.addColorStop(.55, mix(c, '#0b0b10', .62)); gr.addColorStop(1, mix(c, '#0b0b10', .46)); g.fillStyle = gr; g.fillRect(0, 0, q, q);
+      glow(g, q * .5, q * 1.05, q * .8, c, .5); gr = g.createLinearGradient(0, 0, 0, q * .5); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(1, 'rgba(255,255,255,.02)'); g.fillStyle = gr; g.beginPath(); g.roundRect(q * .09, q * .08, q * .82, q * .36, q * .16); g.fill();
+      box(q * .035, q * .21); g.lineWidth = q * .05; gr = g.createLinearGradient(0, 0, q, q); gr.addColorStop(0, light(c, .7)); gr.addColorStop(.5, mix(c, '#0b0b10', .3)); gr.addColorStop(1, light(c, .25)); g.strokeStyle = gr; g.stroke();
+    } else if (theme.cut === 'neon') {
+      box(0, q * .2); g.clip(); g.fillStyle = mix(c, '#14022f', .74); g.fillRect(0, 0, q, q); glow(g, q / 2, q / 2, q * .75, c, .5);
+      g.strokeStyle = c; box(q * .075, q * .15); g.globalAlpha = .45; g.lineWidth = q * .15; g.stroke(); g.globalAlpha = 1; g.lineWidth = q * .075; g.stroke(); g.strokeStyle = light(c, .75); g.lineWidth = q * .025; g.stroke();
+    } else if (theme.cut === 'pixel') {
+      const r = seeded(77 + i * 991), e = q / 8; g.fillStyle = c; g.fillRect(0, 0, q, q);
+      for (let a = 0; a < 64; a++) { const v = r(); g.fillStyle = v < .3 ? dark(c, .13) : v > .72 ? light(c, .14) : c; g.fillRect((a % 8) * e, (a >> 3) * e, e + .4, e + .4); }
+      if (i === 0) { g.fillStyle = '#8a5f3c'; g.fillRect(0, q * .5, q, q * .5); for (let a = 0; a < 8; a++) { g.fillStyle = a % 3 ? c : dark(c, .13); g.fillRect(a * e, q * .5, e + .4, e * (a % 3 === 1 ? 2 : 1)); } }
+      if (i > 3) { g.fillStyle = light(c, .6); for (const [a, b] of [[2, 2], [3, 2], [5, 3], [2, 5], [5, 5], [4, 5]]) g.fillRect(a * e, b * e, e + .4, e + .4); }
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, q, e * .7); g.fillRect(0, 0, e * .7, q); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, q - e * .7, q, e * .7); g.fillRect(q - e * .7, 0, e * .7, q);
     } else {
       box(0, q * .28); g.fillStyle = dark(c, .28); g.fill(); g.clip();
       g.beginPath(); g.roundRect(0, 0, q, q * .9, q * .28); g.fillStyle = light(c, .36); g.fill();
@@ -364,7 +516,7 @@ const Themes = (() => {
     }
     if (theme.motifs[i]) {
       const px = Math.max(16, Math.round(q * .6 * (g.getTransform().a || 1))), pale = rgb(c).reduce((a, v) => a + v) > 640;
-      g.globalAlpha = .9; g.drawImage(stamp(theme.motifs[i], pale ? '#d8607f' : light(c, .86), px), q * .2, q * .18, q * .6, q * .6);
+      g.globalAlpha = .9; g.drawImage(stamp(theme.motifs[i], theme.cut === 'neon' ? light(c, .7) : pale ? '#d8607f' : light(c, .86), px), q * .2, q * .18, q * .6, q * .6);
     }
     g.restore();
   }
