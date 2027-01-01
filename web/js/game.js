@@ -203,7 +203,7 @@
     run.tray.forEach((p, k) => {
       if (!p || drag?.k === k || back?.k === k) return;
       const a = pieceAt(k, p), z = calm ? 1 : clamp((t - born[k]) / 200, .01, 1), e = 1 - (1 - z) ** 3, s = SHAPES[p.s], q = a.q * e;
-      drawPiece(p, a.x + s.w * (a.q - q) / 2, a.y + s.h * (a.q - q) / 2, q, Logic.fitsAnywhere(run.board, s) ? 1 : .35);
+      drawPiece(p, a.x + s.w * (a.q - q) / 2, a.y + s.h * (a.q - q) / 2, q, 1);
     });
     g.restore();
 
