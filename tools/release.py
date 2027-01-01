@@ -13,7 +13,7 @@ version = last['version'] + 1
 shown = '1.0'  # номер, который видит игрок: при обновлениях не меняем
 # Номер версии в адресах файлов: иначе сразу после обновления браузер покажет старые файлы из своей памяти
 page = web / 'index.html'
-page.write_text(re.sub(r'((?:href|src)="(?:style\.css|js/\w+\.js))(?:\?v=\d+)?"', rf'\g<1>?v={version}"', page.read_text()))
+page.write_text(re.sub(r'((?:href|src)="(?:style\.css|manifest\.webmanifest|js/\w+\.js))(?:\?v=\d+)?"', rf'\g<1>?v={version}"', page.read_text()))
 files = {}
 for p in sorted(web.rglob('*')):
     name = p.relative_to(web).as_posix()
