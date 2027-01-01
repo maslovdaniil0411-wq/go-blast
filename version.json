@@ -1,0 +1,50 @@
+{
+ "version": 9,
+ "notes": "Игра переехала на новый адрес",
+ "files": {
+  "icons/icon-180.png": {
+   "size": 34458,
+   "hash": "591eece194ba174f"
+  },
+  "icons/icon-192.png": {
+   "size": 37346,
+   "hash": "26fb41551a150456"
+  },
+  "icons/icon-512.png": {
+   "size": 153391,
+   "hash": "5d8cbe2093349574"
+  },
+  "./": {
+   "size": 52739,
+   "hash": "44fa1b8ae8ca8a1e"
+  },
+  "js/fire.js": {
+   "size": 5033,
+   "hash": "0e980503c9641ad5"
+  },
+  "js/game.js": {
+   "size": 37033,
+   "hash": "d9b32193b95f331f"
+  },
+  "js/logic.js": {
+   "size": 4633,
+   "hash": "010fa25bc932d0f4"
+  },
+  "js/themes.js": {
+   "size": 44553,
+   "hash": "e4fd93340004a241"
+  },
+  "js/update.js": {
+   "size": 3193,
+   "hash": "25c06b9ac58e4a55"
+  },
+  "manifest.webmanifest": {
+   "size": 50197,
+   "hash": "43c627bf64adfaea"
+  },
+  "style.css": {
+   "size": 11816,
+   "hash": "cd730beb2fc5d717"
+  }
+ }
+}
