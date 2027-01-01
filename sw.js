@@ -23,9 +23,13 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // запросы с пометкой fresh — это проверка и скачивание обновления, им нужен сайт
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('fresh')) return;
+  const page = e.request.mode === 'navigate';
+  if (e.request.method !== 'GET' || url.origin !== location.origin || (url.searchParams.has('fresh') && !page)) return;
   e.respondWith((async () => {
-    const name = await current(), hit = name && await (await caches.open(name)).match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true });
+    const name = await current(), hit = name && await (await caches.open(name)).match(page ? './' : e.request, { ignoreSearch: true });
+    // страницу по ссылке с ?fresh и файлы другой сборки берём с сайта, чтобы не смешать старое с новым
+    const v = url.searchParams.get('v'), site = page ? url.searchParams.has('fresh') : v && name !== 'goblast-v' + v;
+    if (hit && site) { try { const r = await fetch(e.request); if (r.ok) return r; } catch { /* нет связи */ } }
     return hit || fetch(e.request);
   })());
 });

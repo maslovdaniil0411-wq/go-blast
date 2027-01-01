@@ -367,7 +367,16 @@
     $('updNotes').textContent = 'Обновить можно и позже, в настройках.'; $('updGo').textContent = `Обновить (${size(offer.size)})`;
     $('updGo').disabled = $('updSkip').disabled = false; $('updBar').hidden = true; $('update').showModal();
   }
-  const askSite = () => Update.check().then(o => { offer = o; showOffer(); }).catch(() => { /* нет связи: играем как есть */ });
+  let busy = false;
+  async function askSite() {
+    if (busy) return; busy = true;
+    try {
+      offer = await Update.check();
+      // Во вкладке браузера не спрашиваем: отсюда игру ставят на экран «Домой», и ставиться должна свежая
+      if (offer && !installed) { await Update.install(() => {}); offer = null; if (atHome) { save(); location.reload(); return; } }
+    } catch { /* нет связи: играем как есть */ }
+    busy = false; showOffer();
+  }
   $('menuUpd').onclick = () => { $('menu').close(); showOffer(true); };
   $('updSkip').onclick = () => { skipped = offer.version; $('update').close(); };
   $('updGo').onclick = async () => {
@@ -477,12 +486,13 @@
   const site = !native && self === top && 'serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http');
   if (site) {
     Update.installed().then(v => { $('ver').textContent = 'Версия ' + v.name; if (st.updated === v.version) toast('Игра обновлена'); if (st.updated) { st.updated = 0; save(); } }).catch(() => {});
-    Update.tidy().then(askSite, askSite);
+    Update.tidy().then(askSite, askSite).then(() => {
+      if (!busy && atHome && !installed && /iPhone|iPad|iPod/.test(navigator.userAgent) && !document.querySelector('dialog[open]')) $('install').showModal();
+    });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { skipped = 0; askSite(); } });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       if (!installed || st.ready) return;
       st.ready = true; save(); toast('Готово! Игра работает без интернета');
     }).catch(() => {});
-    if (!installed && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('install').showModal();
   }
 }
