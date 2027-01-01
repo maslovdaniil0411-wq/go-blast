@@ -20,7 +20,13 @@
     if (!r || !Array.isArray(r.board) || r.board.length !== V || !Array.isArray(r.tray) || r.tray.length !== 3) return null;
     const board = r.board.map(v => (Number.isInteger(v) && v > 0 && v < 18 ? v % 10 : 0)), tray = r.tray.map(p => (SHAPES[p?.s] && p.c >= 0 && p.c < 7 ? { s: p.s, c: p.c } : null));
     if (board.some(v => v > 7) || !tray.some(Boolean)) return null;
-    return { board, tray, score: int(r.score), combo: int(r.combo), dry: int(r.dry), startBest: int(r.startBest), lines: int(r.lines), top: int(r.top) };
+    return { board, tray, score: int(r.score), combo: int(r.combo), dry: int(r.dry), startBest: int(r.startBest), lines: int(r.lines), top: int(r.top), moves: int(r.moves), ms: int(Math.round(r.ms)), base: r.ms >= 0 ? int(r.base) : r.score };
+  }
+  // Виджеты: где стоят (доли экрана от 0 до 1) и как выглядят
+  const HUD_COLORS = { gold: '#ffd23c', white: '#ffffff', red: '#ff5d5d', green: '#5dff8f', blue: '#5cc8ff', pink: '#ff8ae0', rainbow: '' };
+  function readHud(h) {
+    const on = {}; for (const [id, p] of Object.entries(h?.on || {})) if (p?.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1) on[id] = { x: p.x, y: p.y, auto: p.auto === true };
+    return { on, size: h?.size >= .7 && h.size <= 1.6 ? h.size : 1, color: h?.color in HUD_COLORS ? h.color : 'gold', bg: h?.bg !== false };
   }
   const UIS = [['normal', 'Обычный'], ['glass', 'Стекло'], ['fire', 'Огонь']];
   const s0 = old.stat || {};
@@ -28,6 +34,7 @@
     best: int(old.best), sound: old.sound !== false, haptic: old.haptic !== false, theme: old.theme || null, ready: !!old.ready, updated: int(old.updated), played: !!old.played,
     ui: UIS.some(u => u[0] === old.ui) ? old.ui : 'normal', got: Array.isArray(old.got) ? old.got : [],
     stat: { games: int(s0.games), lines: int(s0.lines), combo: int(s0.combo), multi: int(s0.multi), clean: int(s0.clean), themes: s0.themes || [], uis: s0.uis || [] },
+    hud: readHud(old.hud),
     run: readRun(old.run) || readRun(old.runs?.free) || readRun(old),
   };
   let run = st.run;
@@ -228,6 +235,7 @@
     if (air.length && !document.querySelector('dialog[open]')) drawAir(t);
     if (drag) { drag.q += (cell - drag.q) * .35; aim(); }
     if (shake > 0) shake = shake < .4 ? 0 : shake * .88;
+    tick(t);
     if (atHome || !run) return;
     if (shown !== run.score) { if (run.score - shown > 9) bump(); shown += Math.ceil((run.score - shown) / 9) || run.score - shown; $('score').textContent = shown; $('score').classList.toggle('long', shown > 99999); }
     fades = fades.filter(f => t - f.t < 260); bits = bits.filter(b => t - b.t < b.life); texts = texts.filter(b => t - b.t < b.life);
@@ -249,7 +257,7 @@
   }
   function reset() { over = false; grey = 0; fades = []; bits = []; texts = []; back = drag = null; shown = run.score; $('score').textContent = shown; $('score').classList.toggle('long', shown > 99999); dirty = true; hud(); }
   function start() {
-    run = st.run = { board: Logic.emptyBoard(), score: 0, combo: 0, dry: 0, lines: 0, top: 0, startBest: st.best };
+    run = st.run = { board: Logic.emptyBoard(), score: 0, combo: 0, dry: 0, lines: 0, top: 0, moves: 0, ms: 0, startBest: st.best };
     st.stat.games++; refill(); reset(); save();
   }
   // Полоска над полем: линии за партию, комбо и сколько ходов оно ещё продержится
@@ -257,6 +265,7 @@
     $('best').textContent = st.best; $('lines').textContent = run.lines;
     $('combo').classList.toggle('on', run.combo > 0); $('comboText').textContent = run.combo ? 'Комбо ×' + run.combo : 'Комбо';
     $('combo').querySelectorAll('i').forEach((el, i) => el.classList.toggle('lit', run.combo > 0 && i < 3 - run.dry));
+    paintHud();
   }
 
   function explode(list, from, x, y, value) {
@@ -273,7 +282,7 @@
   function drop(k, p, at) {
     const shape = SHAPES[p.s], r = Logic.place(run.board, shape, at.x, at.y, p.c + 1), n = r.lines.count, t = now();
     const mx = at.x + shape.w / 2, my = at.y + shape.h / 2, cx = bx + mx * cell, ty = clamp(by + my * cell, by + cell * 2.2, by + cell * 6.5);
-    run.board = r.next; run.tray[k] = null;
+    run.board = r.next; run.tray[k] = null; run.moves++;
     // комбо держится, пока линии убираются не реже чем раз в три хода
     if (n) { run.combo++; run.dry = 0; } else if (++run.dry >= 3) run.combo = 0;
     const clean = n > 0 && r.next.every(v => !v), add = Logic.points(shape, n, run.combo, clean);
@@ -473,13 +482,121 @@
   for (const id of ['toHome', 'overHome']) $(id).onclick = () => { save(); home(); };
   $('over').addEventListener('cancel', e => e.preventDefault());
   for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
-  for (const id of ['look', 'menu', 'awards']) $(id).addEventListener('click', e => { if (e.target !== $(id)) return; const r = $(id).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $(id).close(); });
+  for (const id of ['look', 'menu', 'awards', 'hudSet']) $(id).addEventListener('click', e => { if (e.target !== $(id)) return; const r = $(id).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $(id).close(); });
   for (const id of ['sound', 'haptic']) { $(id).checked = st[id]; $(id).onchange = () => { st[id] = $(id).checked; save(); if (id === 'sound') { wake(); sfx.drop(); } else buzz('medium'); }; }
   $('hapticRow').hidden = !native && !navigator.vibrate; if ($('hapticRow').hidden) $('hapticRow').style.display = 'none';
+
+  // ---------- виджеты на экране (HUD) ----------
+  const clock = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+  // название, значение и самое длинное значение: под него резервируем место
+  const LONG = { best: '99999', left: '99999', time: '99:59', moves: '999', lines: '999', spm: '9999', combo: '×99', top: '×99', fill: '100%', games: '999', clock: '23:59', fps: '120' };
+  const WIDGETS = [
+    ['best', 'Рекорд', () => st.best], ['left', 'До рекорда', () => (!st.best ? 0 : run.score >= st.best ? 'побит!' : st.best - run.score)],
+    ['time', 'Время', () => clock(run.ms / 1000)], ['moves', 'Ходы', () => run.moves],
+    ['lines', 'Линии', () => run.lines], ['spm', 'Очки/мин', () => (run.ms < 5000 ? 0 : Math.round((run.score - (run.base || 0)) / run.ms * 60000))],
+    ['combo', 'Комбо', () => '×' + run.combo], ['top', 'Лучшее комбо', () => '×' + run.top],
+    ['fill', 'Поле занято', () => Math.round(run.board.filter(Boolean).length / V * 100) + '%'], ['games', 'Партий', () => st.stat.games],
+    ['clock', 'Часы', () => new Date().toTimeString().slice(0, 5)], ['fps', 'FPS', () => fps],
+  ];
+  let fps = 60, frames = 0, tickT = 0, lastT = 0, editing = null;
+  const hudEls = new Map();
+  // Раз в полсекунды обновляем цифры. Время партии идёт, только пока на экране сама игра
+  function tick(t) {
+    frames++; const dt = t - lastT; lastT = t;
+    if (run && !atHome && !over && !editing && !document.querySelector('dialog[open]')) run.ms += Math.min(dt, 100);
+    if (t - tickT > 500) { fps = Math.round(frames * 1000 / (t - tickT)); frames = 0; tickT = t; paintHud(); }
+  }
+  function paintHud() {
+    if (atHome || !run) return;
+    for (const [id, , val] of WIDGETS) { const el = hudEls.get(id); if (!el) continue; const v = String(val()); if (el.lastChild.textContent !== v) el.lastChild.textContent = v; }
+  }
+  const putHud = (el, p) => { el.style.left = `calc(10px + ${p.x} * (100% - 20px))`; el.style.top = p.y * 100 + '%'; el.style.transform = `translate(${-p.x * 100}%,${-p.y * 100}%)`; };
+  function buildHud() {
+    const box = $('hud'), h = st.hud; for (const el of hudEls.values()) el.remove(); hudEls.clear();
+    box.style.setProperty('--hs', h.size); box.style.setProperty('--hc', HUD_COLORS[h.color] || '#fff'); box.classList.toggle('bare', !h.bg); box.classList.toggle('rainbow', h.color === 'rainbow');
+    for (const [id, name] of WIDGETS) if (h.on[id]) {
+      const el = document.createElement('div'), a = document.createElement('b'), b = document.createElement('span'); el.className = 'w'; el.dataset.id = id; a.textContent = name; b.textContent = LONG[id];
+      el.append(a, b); box.append(el); el.room = el.offsetWidth; hudEls.set(id, el); putHud(el, h.on[id]);
+    }
+    paintHud();
+  }
+  // Новому виджету ищем свободное место: под фигурами, потом под счётом, потом по краям полки и поля.
+  // Меряем настоящие размеры, чтобы виджеты не налезали друг на друга
+  function autoPlace(id) {
+    const el = hudEls.get(id), box = $('hud'), top = box.offsetTop, full = box.offsetHeight, w = el.room, h = el.offsetHeight, ys = [], left = (k, x) => 10 + x * (W - 20 - hudEls.get(k).room);
+    const taken = [...hudEls].filter(([k]) => k !== id && !st.hud.on[k].wait).map(([k, e]) => { const l = left(k, st.hud.on[k].x), r = e.getBoundingClientRect(); return { left: l, right: l + e.room, top: r.top, bottom: r.bottom }; });
+    const safeB = parseFloat(getComputedStyle($('safe')).paddingBottom) || 0;
+    for (let y = trayY + trayH + 8; y + h < H - Math.max(8, safeB); y += h + 6) ys.push(y);
+    for (let y = by - 48 - h; y > top + 72; y -= h + 6) ys.push(y);
+    for (const y of [trayY + trayH - h - 4, trayY + 4, by + 5]) ys.push(y);
+    for (let y = by + cell * N - h - 5; y > by + h; y -= h + 6) ys.push(y);
+    let spot = { x: .5, y: .5 };
+    find: for (const y of ys) for (const fx of [0, 1, .5]) {
+      const x = left(id, fx);
+      if (!taken.some(r => x < r.right + 6 && x + w + 6 > r.left && y < r.bottom + 3 && y + h > r.top - 3)) { spot = { x: fx, y: clamp((y - top) / (full - h), 0, 1) }; break find; }
+    }
+    st.hud.on[id] = { ...spot, auto: true }; putHud(el, st.hud.on[id]);
+  }
+  // Сменился размер: заново раскладываем те, что игрок сам не двигал
+  function reflow() {
+    buildHud(); const ids = WIDGETS.map(w => w[0]).filter(id => st.hud.on[id]?.auto);
+    for (const id of ids) st.hud.on[id].wait = true;
+    for (const id of ids) autoPlace(id);
+  }
+  function hudForm() {
+    const h = st.hud;
+    for (const b of $('hudList').children) b.setAttribute('aria-pressed', !!h.on[b.dataset.id]);
+    for (const b of $('hudColors').children) b.setAttribute('aria-pressed', b.dataset.id === h.color);
+    $('hudSize').textContent = Math.round(h.size * 100) + '%'; $('hudLess').disabled = h.size <= .71; $('hudMore').disabled = h.size >= 1.59; $('hudBg').checked = h.bg; $('hudPlace').disabled = !Object.keys(h.on).length;
+  }
+  const hudSave = () => { buildHud(); hudForm(); save(); };
+  $('hudList').innerHTML = WIDGETS.map(([id, name]) => `<button data-id="${id}">${name}</button>`).join('');
+  $('hudColors').innerHTML = Object.entries(HUD_COLORS).map(([id, c]) => `<button data-id="${id}" aria-label="${{ gold: 'Золотой', white: 'Белый', red: 'Красный', green: 'Зелёный', blue: 'Голубой', pink: 'Розовый', rainbow: 'Радуга' }[id]}" style="${c ? 'background:' + c : ''}"></button>`).join('');
+  $('hudList').onclick = e => { const id = e.target.dataset.id; if (!id) return; wake(); if (st.hud.on[id]) delete st.hud.on[id]; else { st.hud.on[id] = { x: .5, y: .5, wait: true }; buildHud(); autoPlace(id); } sfx.pick(); buzz('light'); hudSave(); };
+  $('hudColors').onclick = e => { if (!e.target.dataset.id) return; st.hud.color = e.target.dataset.id; buzz('light'); hudSave(); };
+  for (const [id, d] of [['hudLess', -.1], ['hudMore', .1]]) $(id).onclick = () => { st.hud.size = clamp(Math.round((st.hud.size + d) * 10) / 10, .7, 1.6); reflow(); hudSave(); };
+  $('hudBg').onchange = () => { st.hud.bg = $('hudBg').checked; hudSave(); };
+  $('menuHud').onclick = () => { $('menu').close(); hudForm(); $('hudSet').showModal(); };
+
+  // Расстановка: игра стоит, виджеты двигаются пальцем и прилипают к краям, центру и друг к другу
+  const bar = document.createElement('div'); bar.id = 'hudBar'; bar.innerHTML = '<p>Двигайте виджеты пальцем</p><button class="b" id="hudMoreSet">Виджеты</button><button class="b main" id="hudDone">Готово</button>';
+  const guides = ['gx', 'gy'].map(c => { const el = document.createElement('i'); el.className = c; el.hidden = true; return el; });
+  $('hud').append(bar, ...guides);
+  $('hudPlace').onclick = () => {
+    $('hudSet').close(); if (editing) return;
+    editing = { home: atHome };
+    if (atHome) { run = st.run || { board: Logic.emptyBoard(), tray: [{ s: 8, c: 0 }, { s: 4, c: 3 }, { s: 13, c: 5 }], score: 0, combo: 0, dry: 0, lines: 0, top: 0, moves: 0, ms: 0, startBest: st.best }; atHome = false; document.body.classList.remove('home'); $('hint').hidden = true; reset(); }
+    $('hud').classList.add('edit'); paintHud();
+  };
+  $('hudMoreSet').onclick = () => { hudForm(); $('hudSet').showModal(); };
+  $('hudDone').onclick = () => { const back = editing?.home; editing = null; $('hud').classList.remove('edit'); save(); if (back) { run = st.run; home(); } };
+  let grab = null;
+  $('hud').addEventListener('pointerdown', e => {
+    const el = e.target.closest('.w'); if (!editing || !el || grab) return;
+    const r = el.getBoundingClientRect(); grab = { id: e.pointerId, el, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+    try { el.setPointerCapture(e.pointerId); } catch { /* палец уже поднят */ }
+    $('hud').classList.add('drag'); wake(); sfx.pick(); buzz('light');
+  });
+  $('hud').addEventListener('pointermove', e => {
+    if (grab?.id !== e.pointerId) return;
+    const box = $('hud').getBoundingClientRect(), { w, h } = grab, lines = [null, null], pos = [e.clientX - grab.dx - box.left, e.clientY - grab.dy - box.top];
+    const rest = [...hudEls.values()].filter(o => o !== grab.el).map(o => o.getBoundingClientRect());
+    [[box.width, w, 'left', 'right', box.left], [box.height, h, 'top', 'bottom', box.top]].forEach(([full, s, a, b, o], k) => {
+      let near = 7; const main = [[10, 10], [full - 10 - s, full - 10], [(full - s) / 2, full / 2]], p = pos[k];
+      // края и центр экрана важнее соседей
+      const stops = main.some(m => Math.abs(p - m[0]) < 7) ? main : [...rest.flatMap(r => [[r[a] - o, r[a] - o], [r[b] - o - s, r[b] - o], [r[b] - o + 5, r[b] - o + 2], [r[a] - o - s - 5, r[a] - o - 2]])];
+      for (const [v, line] of stops) if (Math.abs(p - v) < near) { near = Math.abs(p - v); pos[k] = v; lines[k] = line; }
+      pos[k] = clamp(pos[k], k ? 0 : 10, full - s - (k ? 0 : 10));
+    });
+    guides.forEach((g, k) => { g.hidden = lines[k] === null; g.style[k ? 'top' : 'left'] = lines[k] + 'px'; });
+    const p = st.hud.on[grab.el.dataset.id]; p.auto = false; p.x = clamp((pos[0] - 10) / Math.max(1, box.width - 20 - w), 0, 1); p.y = clamp(pos[1] / Math.max(1, box.height - h), 0, 1); putHud(grab.el, p);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) $('hud').addEventListener(ev, e => { if (grab?.id !== e.pointerId) return; grab = null; guides.forEach(g => { g.hidden = true; }); $('hud').classList.remove('drag'); sfx.drop(); save(); });
 
   // ---------- запуск ----------
   setTheme(theme.id);
   addEventListener('resize', layout);
+  buildHud();
   requestAnimationFrame(frame);
   home(); save();
   // Версия с сайта: складываем игру в память телефона и помогаем поставить её на экран «Домой»
