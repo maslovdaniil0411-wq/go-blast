@@ -1,6 +1,6 @@
 {
- "version": 9,
- "notes": "Игра переехала на новый адрес",
+ "version": 10,
+ "notes": "Пробное обновление: номер версии в настройках стал золотым",
  "files": {
   "icons/icon-180.png": {
    "size": 34458,
@@ -15,8 +15,8 @@
    "hash": "5d8cbe2093349574"
   },
   "./": {
-   "size": 52739,
-   "hash": "44fa1b8ae8ca8a1e"
+   "size": 52769,
+   "hash": "8282dad0cf190f42"
   },
   "js/fire.js": {
    "size": 5033,
@@ -43,8 +43,8 @@
    "hash": "43c627bf64adfaea"
   },
   "style.css": {
-   "size": 11816,
-   "hash": "cd730beb2fc5d717"
+   "size": 11846,
+   "hash": "bd7d4a801ff399f5"
   }
  }
 }
